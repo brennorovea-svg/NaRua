@@ -3434,7 +3434,19 @@ const STATUS_MENU = [
   ['esgotado', 'Esgotado'],
   ['oculto', 'Oculto']
 ];
-const CATEGORIAS_PADRAO = ['Pratos', 'Petiscos', 'Bebidas'];
+const CATEGORIAS_PADRAO = ['Pratos', 'Petiscos', 'Bebidas', 'Exclusivos'];
+// v40: categoria vira lista fixa (pedido do Brenno). "Exclusivos" aparece no
+// topo do site, com destaque. Valor antigo fora da lista continua no select
+// (marcado "fora da lista") para não sumir sem querer.
+function selectCategoria(attr, idx, valor){
+  const atual = String(valor || '').trim();
+  const canon = CATEGORIAS_PADRAO.find(c => normalizarTexto(c) === normalizarTexto(atual));
+  const sel = canon || atual;
+  const opcoes = ['<option value=""' + (sel ? '' : ' selected') + '>Escolha…</option>']
+    .concat(CATEGORIAS_PADRAO.map(c => `<option value="${escapeHtml(c)}"${c === sel ? ' selected' : ''}>${escapeHtml(c)}</option>`));
+  if (atual && !canon) opcoes.push(`<option value="${escapeHtml(atual)}" selected>${escapeHtml(atual)} (fora da lista)</option>`);
+  return `<select ${attr} data-idx="${idx}">${opcoes.join('')}</select>`;
+}
 // Caixinhas do cardápio (v13, pedido da Lynda): no lugar do antigo 🌱 Vegetariano.
 // Carne inclui frango, porco, peixe e frutos do mar. O site deduz sozinho:
 // sem carne = vegetariano; sem carne, ovo e leite = vegano (só pratos e petiscos).
@@ -3566,7 +3578,7 @@ function desenharEspRows(){
           <div class="field" style="flex:1 1 70px;"><label>Tamanho</label><input type="text" data-esp="tamanho" data-idx="${idx}" value="${escapeHtml(m.tamanho)}" placeholder="P, G…"></div>
         </div>
         <div class="field-row">
-          <div class="field"><label>Categoria</label><input type="text" list="categoriasList" data-esp="categoria" data-idx="${idx}" value="${escapeHtml(m.categoria)}" placeholder="Pratos, Petiscos, Bebidas…"></div>
+          <div class="field"><label>Categoria</label>${selectCategoria('data-esp="categoria"', idx, m.categoria)}</div>
         </div>
         <div class="field-row">
           <div class="field"><label>Descrição <span class="label-opcional">(opcional)</span></label><input type="text" data-esp="descricao" data-idx="${idx}" value="${escapeHtml(m.descricao)}" placeholder="Uma frase curta"></div>
@@ -3919,7 +3931,7 @@ function desenharMenuRows(){
           <div class="field" style="flex:1 1 70px;"><label>Tamanho</label><input type="text" data-menu-field="tamanho" data-idx="${idx}" value="${escapeHtml(m.tamanho)}" placeholder="P, G…"></div>
         </div>
         <div class="field-row">
-          <div class="field"><label>Categoria</label><input type="text" list="categoriasList" data-menu-field="categoria" data-idx="${idx}" value="${escapeHtml(m.categoria)}" placeholder="Pratos, Petiscos, Bebidas…"></div>
+          <div class="field"><label>Categoria</label>${selectCategoria('data-menu-field="categoria"', idx, m.categoria)}</div>
         </div>
         <div class="field-row">
           <div class="field"><label>Descrição <span class="label-opcional">(opcional)</span></label><input type="text" data-menu-field="descricao" data-idx="${idx}" value="${escapeHtml(m.descricao)}" placeholder="Uma frase curta"></div>
